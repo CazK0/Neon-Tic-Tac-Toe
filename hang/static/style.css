@@ -1,0 +1,103 @@
+:root {
+    --bg-color: #050505;
+    --board-bg: #111;
+    --neon-blue: #0ff;
+    --neon-pink: #f0f;
+    --text-white: #fff;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-white);
+    font-family: 'Courier New', monospace; /* Cyberpunk font style */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+}
+
+.game-container { text-align: center; }
+
+h1 {
+    font-size: 3.5rem;
+    margin-bottom: 5px;
+    text-shadow: 0 0 10px var(--neon-blue);
+}
+
+.highlight { color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); }
+
+.status {
+    font-size: 1rem;
+    margin-bottom: 25px;
+    letter-spacing: 2px;
+    color: #666;
+}
+
+.status.win-x { color: var(--neon-blue); animation: blink 0.5s infinite; }
+.status.win-o { color: var(--neon-pink); animation: blink 0.5s infinite; }
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 15px;
+    background-color: var(--board-bg);
+    padding: 15px;
+    border-radius: 5px;
+    box-shadow: 0 0 40px rgba(0, 255, 255, 0.1);
+    border: 1px solid #333;
+}
+
+.cell {
+    width: 100px;
+    height: 100px;
+    background-color: #0a0a0a;
+    border: 1px solid #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3.5rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.cell:hover:empty { background-color: #1a1a1a; box-shadow: inset 0 0 15px rgba(255,255,255,0.1); }
+
+.x-mark { color: var(--neon-blue); text-shadow: 0 0 20px var(--neon-blue); }
+.o-mark { color: var(--neon-pink); text-shadow: 0 0 20px var(--neon-pink); }
+
+/* The Chaos Visual: This class is added to the oldest piece */
+.fading {
+    opacity: 0.4;
+    transform: scale(0.9);
+    border: 1px dashed red;
+    animation: pulse-red 1s infinite;
+}
+
+@keyframes pulse-red {
+    0% { opacity: 0.4; }
+    50% { opacity: 0.2; }
+    100% { opacity: 0.4; }
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.reset-btn {
+    margin-top: 30px;
+    background: transparent;
+    border: 1px solid var(--neon-blue);
+    color: var(--neon-blue);
+    padding: 12px 30px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.reset-btn:hover {
+    background: var(--neon-blue);
+    color: black;
+    box-shadow: 0 0 25px var(--neon-blue);
+}

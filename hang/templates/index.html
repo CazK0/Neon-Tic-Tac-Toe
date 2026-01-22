@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Neon Chaos Tic-Tac-Toe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="game-container">
+        <h1>NEON <span class="highlight">CHAOS</span></h1>
+
+        <div class="status" id="status-msg">RULE: ONLY 3 MARKS ALLOWED</div>
+
+        <div class="board" id="board">
+            <div class="cell" onclick="makeMove(0)" id="cell-0"></div>
+            <div class="cell" onclick="makeMove(1)" id="cell-1"></div>
+            <div class="cell" onclick="makeMove(2)" id="cell-2"></div>
+            <div class="cell" onclick="makeMove(3)" id="cell-3"></div>
+            <div class="cell" onclick="makeMove(4)" id="cell-4"></div>
+            <div class="cell" onclick="makeMove(5)" id="cell-5"></div>
+            <div class="cell" onclick="makeMove(6)" id="cell-6"></div>
+            <div class="cell" onclick="makeMove(7)" id="cell-7"></div>
+            <div class="cell" onclick="makeMove(8)" id="cell-8"></div>
+        </div>
+
+        <button class="reset-btn" onclick="resetGame()">RESET GRID</button>
+    </div>
+
+    <script>
+        // --- AUDIO SYNTHESIZER (No downloads needed) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type, duration) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type; // 'sine', 'square', 'sawtooth', 'triangle'
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playMoveSound() { playTone(600, 'sine', 0.1); } // High blip
+        function playAISound() { setTimeout(() => playTone(300, 'square', 0.1), 200); } // Low blip
+        function playWinSound() {
+            playTone(400, 'triangle', 0.2);
+            setTimeout(() => playTone(600, 'triangle', 0.2), 150);
+            setTimeout(() => playTone(800, 'triangle', 0.4), 300);
+        }
+
+        // --- GAME LOGIC ---
+        async function makeMove(index) {
+            const cell = document.getElementById(`cell-${index}`);
+            if (cell.innerText !== "") return;
+
+            playMoveSound();
+
+            const res = await fetch('/move', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({index: index})
+            });
+            const data = await res.json();
+
+            if (!data.winner) playAISound(); // Play AI sound if game continues
+            updateBoard(data);
+        }
+
+        async function resetGame() {
+            const res = await fetch('/reset', {method: 'POST'});
+            const data = await res.json();
+
+            // Clear all styles manually
+            for (let i = 0; i < 9; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                cell.className = "cell";
+                cell.innerText = "";
+            }
+
+            document.getElementById('status-msg').innerText = "RULE: ONLY 3 MARKS ALLOWED";
+            document.getElementById('status-msg').className = "status";
+            playTone(200, 'sawtooth', 0.3); // Reset sound
+        }
+
+        function updateBoard(data) {
+            const board = data.board;
+            const moves = data.moves; // {'X': [1,2,3], 'O': [5,6]}
+
+            for (let i = 0; i < 9; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                cell.innerText = board[i];
+
+                // Reset basic class
+                cell.className = "cell";
+
+                // Colorize X and O
+                if (board[i] === "X") cell.classList.add("x-mark");
+                if (board[i] === "O") cell.classList.add("o-mark");
+
+                // VISUAL JUICE: Mark the oldest piece (next to die)
+                // If X has 3 pieces, the one at moves['X'][0] is the oldest
+                if (moves && moves['X'].length === 3 && moves['X'][0] === i) {
+                    cell.classList.add("fading");
+                }
+                if (moves && moves['O'].length === 3 && moves['O'][0] === i) {
+                    cell.classList.add("fading");
+                }
+            }
+
+            if (data.winner) {
+                playWinSound();
+                const status = document.getElementById('status-msg');
+                if (data.winner === "X") {
+                    status.innerText = "VICTORY ACHIEVED";
+                    status.classList.add("win-x");
+                } else {
+                    status.innerText = "SYSTEM FAILURE";
+                    status.classList.add("win-o");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
